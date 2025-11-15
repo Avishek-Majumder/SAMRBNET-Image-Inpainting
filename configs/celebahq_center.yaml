@@ -1,0 +1,47 @@
+experiment_name: "samrbnet_celebahq_center"
+
+dataset:
+  root: "/path/to/celebahq"       # change this to your actual dataset root
+  train_split: "train"
+  val_split: "val"
+  image_size: 256
+  mask_mode: "center"             # "center" or "irregular"
+  irregular_mask_occlusion:       # used only if mask_mode = "irregular"
+    - 0.2
+    - 0.4
+  batch_size: 8
+  num_workers: 4
+
+model:
+  in_channels: 3
+  base_channels: 64
+  use_batchnorm: true
+  final_activation: "tanh"        # "tanh", "sigmoid", or null
+
+optimizer:
+  lr: 0.0002
+  weight_decay: 0.0001
+  betas:
+    - 0.9
+    - 0.999
+
+scheduler:
+  num_warmup_steps: 1000          # in steps (iterations), not epochs
+  num_training_steps: 100000      # total training steps (approx)
+  min_lr_ratio: 0.1
+
+loss:
+  lambda_perceptual: 1.0
+  lambda_content: 1.0
+  lambda_tv: 0.0001
+
+training:
+  num_epochs: 100
+  device: "cuda"                  # "cuda" or "cpu"
+  log_interval: 50
+  output_dir: "checkpoints/celebahq_center"
+  save_every: 5                   # save checkpoint every N epochs
+
+evaluation:
+  compute_lpips: true
+  lpips_net: "alex"
